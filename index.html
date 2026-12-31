@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UA-NWM | Uncertainty-Aware World Model for Aerial Image-Goal Navigation</title>
+  <meta name="description" content="UA-NWM is an uncertainty-aware latent world model for aerial image-goal navigation that scores trajectories through a predicted uncertainty subspace.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#top">UA-NWM</a>
+    <nav aria-label="Page sections">
+      <a href="#summary">Summary</a>
+      <a href="#method">Core Idea</a>
+      <a href="#dataset">Benchmark</a>
+      <a href="#results">Results</a>
+      <a href="#training">Pipeline</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero section-band">
+      <div class="hero-copy">
+        <span class="venue">ICLR 2027</span>
+        <h1 class="hero-title"><span class="hero-title-main">Uncertainty-<br>Aware<br>World Model</span><span class="hero-title-tail">for Aerial<br>Image-Goal<br>Navigation</span></h1>
+        <p class="lead">UA-NWM learns an uncertainty subspace for each candidate trajectory and penalizes only the differences between the predicted and goal features that this subspace cannot explain.</p>
+        <div class="author-line"><a href="https://duryi.github.io" rel="noreferrer">Deyi Zhu*</a>, <a href="https://github.com/FanG0D" rel="noreferrer">Haoyu Fan*</a>, <a href="https://github.com/Seattle-233" rel="noreferrer">Yinan Zhu</a>, <a href="https://scholar.google.com/citations?user=Xsb7crkAAAAJ&amp;hl=zh-CN" rel="noreferrer">Weichen Zhang</a>, <a href="https://msssl.github.io" rel="noreferrer">Shilin Ma</a>, <a href="https://chen-xinlei.com" rel="noreferrer">Xinlei Chen</a>, <a href="https://andytang15.github.io" rel="noreferrer">Yansong Tang†</a></div>
+        <div class="affiliation">Shenzhen International Graduate School, Tsinghua University</div>
+        <div class="actions" aria-label="Project links">
+          <a href="https://arxiv.org/abs/2608.05597" rel="noreferrer">Paper</a>
+          <a href="https://github.com/DurYi/UA-NWM" rel="noreferrer">Code</a>
+          <a href="#dataset">Dataset</a>
+          <a href="#citation">BibTeX</a>
+        </div>
+      </div>
+      <figure class="hero-figure">
+        <video class="hero-video" autoplay muted loop playsinline preload="metadata" aria-label="Animated teaser for future-state uncertainty in aerial navigation">
+          <source src="assets/teaser.mp4" type="video/mp4">
+        </video>
+        <figcaption>In large outdoor scenes, the same trajectory can lead to several plausible views. Comparing the goal with a single prediction can penalize a viable route.</figcaption>
+      </figure>
+    </section>
+
+    <section class="section abstract" id="summary">
+      <h2>Summary</h2>
+      <p>Image-goal navigation requires a platform to reach a target location specified by a goal image. Existing world-model rankers typically compare the goal image with one or a few predicted futures. This can lead them to penalize viable trajectories in outdoor scenes where the same trajectory can yield several plausible views. To account for this variation, UA-NWM learns an uncertainty subspace around each trajectory’s predicted visual features and penalizes only the differences between the prediction and the goal that the subspace cannot explain.</p>
+      <figure class="wide-figure summary-figure">
+        <img src="assets/compare.png" alt="Comparison of UA-NWM with deterministic and stochastic navigation world models">
+      </figure>
+    </section>
+
+    <section class="section" id="method">
+      <div class="section-heading">
+        <p class="eyebrow">Core idea</p>
+        <h2>Score only what the uncertainty subspace cannot explain</h2>
+        <p>UA-NWM predicts a deterministic future feature map <span class="math">&mu;</span> and an uncertainty subspace <span class="math">S</span>. The goal discrepancy <span class="math">e</span> is hierarchically decomposed into <span class="math">e<sup class="math-script">&parallel;</sup></span> and <span class="math">e<sup class="math-script">&perp;</sup></span>; only the unexplained residual <span class="math">e<sup class="math-script">&perp;</sup></span> is used as the trajectory cost.</p>
+      </div>
+      <figure class="wide-figure">
+        <video autoplay muted loop playsinline preload="metadata" aria-label="Hierarchical Error Projection and uncertainty-aware scoring">
+          <source src="assets/hyperplane.mp4" type="video/mp4">
+        </video>
+        <figcaption>The Hierarchical Error Projection (HEP) module decomposes the prediction-goal discrepancy through a coarse-to-fine uncertainty subspace.</figcaption>
+      </figure>
+      <div class="feature-grid">
+        <article><h3>Trajectory–goal compatibility</h3><p>The uncertainty subspace captures local directions of feature variation.</p></article>
+        <article><h3>One forward pass</h3><p>The model conducts score calculation in a single forward pass, avoiding stochastic future sampling and keeping trajectory scoring efficient.</p></article>
+        <article><h3>DINO latent prediction</h3><p>The backbone predicts dense DINOv3 features with compact latent tokens and an action-conditioned causal Transformer.</p></article>
+      </div>
+    </section>
+
+    <section class="section split benchmark-section" id="dataset">
+      <div>
+        <p class="eyebrow">Benchmark</p>
+        <h2>AirGoal-10k</h2>
+        <p>AirGoal-10k is designed for image-goal navigation in large-scale 3D outdoor environments. It contains 11,500 trajectories across diverse urban navigation scenes, with 9,000 in the training split, 1,000 in the validation split, 1,000 in the standard test split, and 500 in the unseen-scene test split. The unseen-scene trajectories come from scenes absent from the other three splits.</p>
+        <div class="inline-actions">
+          <a href="https://huggingface.co/datasets/DurYi/AirGoal-10k" rel="noreferrer">Hugging Face</a>
+          <a href="https://pan.baidu.com/s/1dGVTPqca28J5ERgl899obA?pwd=uawm" rel="noreferrer">Baidu Netdisk</a>
+        </div>
+      </div>
+      <figure>
+        <img src="assets/dataset_distribution.png" alt="AirGoal-10k trajectory distribution">
+      </figure>
+    </section>
+
+    <section class="section" id="results">
+      <div class="section-heading">
+        <p class="eyebrow">Experiments</p>
+        <h2>State-of-the-art ranking, planning, and online navigation</h2>
+      </div>
+      <div class="results-grid">
+        <article class="result-card"><h3>Offline ranking</h3><p><strong>1.09 ATE / 0.30 RPE</strong> at 32 candidates with <strong>8.47 ms</strong> per frame.</p></article>
+        <article class="result-card"><h3>Standalone planning</h3><p><strong>1.22 ATE / 0.33 RPE</strong> with CEM planning, outperforming deterministic and stochastic world-model baselines.</p></article>
+        <article class="result-card"><h3>Online AirSim</h3><p><strong>76.0% SR</strong> and <strong>64.5% SPL</strong> in closed-loop navigation.</p></article>
+      </div>
+      <figure class="wide-figure">
+        <img src="assets/visual_compare.png" alt="Qualitative comparison of future predictions">
+        <figcaption>Qualitative latent visualization: UA-NWM preserves global scene structure while modeling plausible local variation.</figcaption>
+      </figure>
+    </section>
+
+    <section class="section" id="training">
+      <div class="section-heading">
+        <p class="eyebrow">Method</p>
+        <h2>Training &amp; inference pipeline</h2>
+        <p>The deterministic backbone predicts DINO latent futures, while HEP is trained on top of the frozen backbone and used at inference time to score unexplained residuals.</p>
+      </div>
+      <figure class="wide-figure compact">
+        <img src="assets/backbone.png" alt="UA-NWM backbone training and inference pipeline">
+      </figure>
+    </section>
+
+    <section class="section citation" id="citation">
+      <h2>Citation</h2>
+      <pre><code>@misc{zhu2026uanwm,
+      title={Uncertainty-Aware World Model for Aerial Image-Goal Navigation},
+      author={Deyi Zhu and Haoyu Fan and Yinan Zhu and Weichen Zhang and Shilin Ma and Xinlei Chen and Yansong Tang},
+      year={2026},
+      eprint={2608.05597},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2608.05597},
+}</code></pre>
+    </section>
+  </main>
+
+  <footer>
+  </footer>
+</body>
+</html>
